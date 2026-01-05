@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rahul | Peak Performance Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            --bg-color: #050505;
+            --glass-bg: rgba(20, 20, 25, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-cyan: #00f0ff;
+            --accent-purple: #bd00ff;
+            --text-primary: #e2e2e2;
+            --text-secondary: #888888;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: none; /* Custom cursor container */
+        }
+
+        /* Custom Cursor */
+        #cursor-dot, #cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-cyan);
+        }
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(0, 240, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* Particle Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Glowing Text */
+        .glow-text {
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+
+        /* Scroll Reveal Animation Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glitch Effect on Hover */
+        .glitch-hover:hover {
+            animation: glitch-anim 0.3s infinite;
+        }
+        @keyframes glitch-anim {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+
+        /* Gradient Borders */
+        .gradient-border-bottom {
+            position: relative;
+        }
+        .gradient-border-bottom::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            transition: width 0.4s ease;
+        }
+        .gradient-border-bottom:hover::after {
+            width: 100%;
+        }
+
+        /* Hide scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Custom Cursor -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+
+    <!-- Background Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 px-6 py-6" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass-panel rounded-full px-6 py-3">
+            <a href="#" class="text-xl font-bold tracking-tighter hover:text-cyan-400 transition-colors">
+                RAHUL<span class="text-cyan-400">.</span>DESIGN
+            </a>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-gray-400">
+                <a href="#about" class="hover:text-white transition-colors gradient-border-bottom py-1">Philosophy</a>
+                <a href="#projects" class="hover:text-white transition-colors gradient-border-bottom py-1">Blueprint</a>
+                <a href="#systems" class="hover:text-white transition-colors gradient-border-bottom py-1">Systems</a>
+                <a href="#contact" class="hover:text-white transition-colors gradient-border-bottom py-1">Contact</a>
+            </div>
+            <button class="md:hidden text-white" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden absolute top-20 left-6 right-6 glass-panel rounded-2xl p-6 flex flex-col gap-4">
+            <a href="#about" class="text-gray-300 hover:text-cyan-400">Philosophy</a>
+            <a href="#projects" class="text-gray-300 hover:text-cyan-400">Blueprint</a>
+            <a href="#systems" class="text-gray-300 hover:text-cyan-400">Systems</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex items-center justify-center px-6 pt-20">
+        <div class="max-w-5xl w-full">
+            <div class="mb-6 flex items-center gap-3 reveal">
+                <div class="h-[1px] w-12 bg-cyan-500"></div>
+                <span class="text-cyan-400 text-sm font-mono tracking-widest uppercase">Performance Architect</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-8xl font-bold leading-tight tracking-tight mb-8 reveal" style="transition-delay: 100ms;">
+                Building Systems for <br />
+                <span id="typing-text" class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 glow-text"></span>
+                <span class="animate-pulse text-cyan-400">_</span>
+            </h1>
+
+            <p class="text-gray-400 text-lg md:text-xl max-w-2xl leading-relaxed reveal" style="transition-delay: 200ms;">
+                I don't just study; I engineer outcomes. Moving beyond passive learning to architecting high-performance engines using data, strategy, and code.
+            </p>
+
+            <div class="mt-12 flex gap-6 reveal" style="transition-delay: 300ms;">
+                <a href="#projects" class="group relative px-8 py-4 bg-white text-black font-semibold rounded-full overflow-hidden">
+                    <span class="relative z-10 flex items-center gap-2">
+                        Explore The Blueprint <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                    <div class="absolute inset-0 bg-cyan-400 transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                </a>
+                <a href="#about" class="px-8 py-4 border border-white/20 rounded-full hover:bg-white/5 transition-colors text-white">
+                    Read Manifesto
+                </a>
+            </div>
+        </div>
+
+        <!-- Decorative Elements -->
+        <div class="absolute bottom-10 right-10 text-xs text-gray-600 font-mono hidden md:block">
+            SCROLL_Y: <span id="scroll-val">0000</span><br>
+            SYSTEM_STATUS: ONLINE
+        </div>
+    </header>
+
+    <!-- Project Gallery Section -->
+    <section id="projects" class="py-32 px-6 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">The Architecture</h2>
+                    <p class="text-gray-400">Selected frameworks and strategies.</p>
+                </div>
+                
+                <!-- Filters -->
+                <div class="flex gap-2 mt-6 md:mt-0 bg-white/5 p-1 rounded-full backdrop-blur-sm border border-white/5">
+                    <button class="filter-btn active px-4 py-2 rounded-full text-sm transition-all bg-white/10 text-white" data-filter="all">All</button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm text-gray-400 hover:text-white transition-all hover:bg-white/5" data-filter="strategy">Strategy</button>
+                    <button class="filter-btn px-4 py-2 rounded-full text-sm text-gray-400 hover:text-white transition-all hover:bg-white/5" data-filter="dev">Systems</button>
+                </div>
+            </div>
+
+            <!-- Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Project 1: The Blueprint (Featured - Spans 2 cols) -->
+                <div class="project-card group md:col-span-2 glass-panel rounded-3xl p-8 relative overflow-hidden reveal hover:-translate-y-2 transition-transform duration-500" data-category="strategy">
+                    <div class="absolute top-0 right-0 p-6 opacity-20 group-hover:opacity-40 transition-opacity">
+                        <i data-lucide="compass" class="w-32 h-32 text-cyan-400"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <span class="text-xs font-mono text-cyan-400 mb-2 block">STRATEGY • CORE</span>
+                        <h3 class="text-2xl font-bold mb-3">The Blueprint for Peak Performance</h3>
+                        <p class="text-gray-400 mb-6 max-w-lg">A strategic five-phase plan treating exam preparation as an engineering project. Designed to transform knowledge into consistent results through "Performance Architecture."</p>
+                        <ul class="flex flex-wrap gap-2 mb-8">
+                            <li class="px-3 py-1 bg-white/5 rounded-full text-xs border border-white/10">Phase 1: Foundation</li>
+                            <li class="px-3 py-1 bg-white/5 rounded-full text-xs border border-white/10">Active Recall</li>
+                            <li class="px-3 py-1 bg-white/5 rounded-full text-xs border border-white/10">Spaced Repetition</li>
+                        </ul>
+                        <div class="flex gap-4">
+                            <div class="text-center">
+                                <span class="block text-2xl font-bold text-white">5</span>
+                                <span class="text-xs text-gray-500 uppercase">Phases</span>
+                            </div>
+                            <div class="w-px h-10 bg-white/10"></div>
+                            <div class="text-center">
+                                <span class="block text-2xl font-bold text-white">19</span>
+                                <span class="text-xs text-gray-500 uppercase">Day Cycle</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Hover Glow -->
+                    <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl group-hover:bg-cyan-500/30 transition-all duration-500"></div>
+                </div>
+
+                <!-- Project 2: Dashboard (Dev) -->
+                <div class="project-card group glass-panel rounded-3xl p-8 relative overflow-hidden reveal hover:-translate-y-2 transition-transform duration-500" data-category="dev" style="transition-delay: 100ms;">
+                    <div class="relative z-10">
+                        <span class="text-xs font-mono text-purple-400 mb-2 block">DEV • ANALYTICS</span>
+                        <h3 class="text-xl font-bold mb-3">Performance Tracking Dashboard</h3>
+                        <p class="text-gray-400 text-sm mb-6">Software Requirement Specification (SRS) for a React-based dashboard tracking active recall reps, sleep metrics, and error taxonomies.</p>
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-xs text-gray-500">
+                                <span>System Integrity</span>
+                                <span>98%</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-1">
+                                <div class="bg-purple-500 h-1 rounded-full" style="width: 98%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-purple-500/20 rounded-full blur-2xl group-hover:bg-purple-500/30 transition-all"></div>
+                </div>
+
+                <!-- Project 3: 2-3-5-7 System (Strategy) -->
+                <div class="project-card group glass-panel rounded-3xl p-8 relative overflow-hidden reveal hover:-translate-y-2 transition-transform duration-500" data-category="strategy">
+                    <div class="relative z-10">
+                        <span class="text-xs font-mono text-cyan-400 mb-2 block">ALGORITHM • MEMORY</span>
+                        <h3 class="text-xl font-bold mb-3">The 2-3-5-7 Cadence</h3>
+                        <p class="text-gray-400 text-sm mb-6">A precise revision schedule algorithm designed to intercept the Ebbinghaus Forgetting Curve at critical decay points.</p>
+                        <div class="grid grid-cols-4 gap-2 text-center">
+                            <div class="bg-white/5 rounded p-2 border border-white/5">
+                                <div class="text-cyan-400 font-bold">D2</div>
+                            </div>
+                            <div class="bg-white/5 rounded p-2 border border-white/5">
+                                <div class="text-cyan-400 font-bold">D9</div>
+                            </div>
+                            <div class="bg-white/5 rounded p-2 border border-white/5">
+                                <div class="text-cyan-400 font-bold">D14</div>
+                            </div>
+                            <div class="bg-white/5 rounded p-2 border border-white/5">
+                                <div class="text-cyan-400 font-bold">D19</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4: The Clarity Framework (Strategy) -->
+                <div class="project-card group glass-panel rounded-3xl p-8 relative overflow-hidden reveal hover:-translate-y-2 transition-transform duration-500" data-category="strategy" style="transition-delay: 100ms;">
+                    <div class="relative z-10">
+                        <span class="text-xs font-mono text-green-400 mb-2 block">PHILOSOPHY • CORE</span>
+                        <h3 class="text-xl font-bold mb-3">The Clarity Framework</h3>
+                        <p class="text-gray-400 text-sm mb-6">"Stop studying, start building." A mental model shifting focus from willpower to systems architecture.</p>
+                        <div class="flex items-center gap-2 text-xs text-gray-300">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                            <span>Systems > Willpower</span>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 right-0 w-full h-1 bg-gradient-to-r from-transparent via-green-500/50 to-transparent"></div>
+                </div>
+
+                <!-- Project 5: Elite Toolkit (Dev/Sys) -->
+                <div class="project-card group glass-panel rounded-3xl p-8 relative overflow-hidden reveal hover:-translate-y-2 transition-transform duration-500" data-category="dev">
+                     <div class="relative z-10">
+                        <span class="text-xs font-mono text-purple-400 mb-2 block">TOOLKIT • LOGIC</span>
+                        <h3 class="text-xl font-bold mb-3">Logic Gates & Interventions</h3>
+                        <p class="text-gray-400 text-sm mb-4">Conditional logic used in the dashboard to trigger strategic interventions based on user state (e.g., Burnout Alerts).</p>
+                        <div class="font-mono text-xs text-gray-500 bg-black/50 p-3 rounded border border-white/10">
+                            IF (Sleep < 7h) {<br>
+                            &nbsp;&nbsp;ALERT("Foundation Failure");<br>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Manifesto Section -->
+    <section id="about" class="py-32 px-6 relative bg-gradient-to-b from-transparent to-black">
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <i data-lucide="cpu" class="w-12 h-12 text-cyan-400 mx-auto mb-8 animate-pulse"></i>
+            <h2 class="text-3xl md:text-5xl font-bold mb-8">The Engineering Mindset</h2>
+            <div class="prose prose-invert prose-lg mx-auto text-gray-400 leading-relaxed">
+                <p class="mb-6">
+                    You cannot build a skyscraper on a swamp. My work is based on the principle that <span class="text-white font-semibold">Structure > Willpower</span>.
+                </p>
+                <p>
+                    Whether it's the "2-3-5-7 Revision Cadence" or a React-based Personal Tracking Dashboard, I treat every challenge as a system optimization problem. 
+                    I don't rely on motivation; I rely on the architecture I've built.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 text-left">
+                <div class="p-6 border-l border-cyan-500/30 bg-white/5 backdrop-blur-sm">
+                    <h4 class="text-white font-bold mb-2">Active Construction</h4>
+                    <p class="text-sm text-gray-400">Your brain is a muscle, not a hard drive. Passive reading is an illusion of competence.</p>
+                </div>
+                <div class="p-6 border-l border-purple-500/30 bg-white/5 backdrop-blur-sm">
+                    <h4 class="text-white font-bold mb-2">Foundation First</h4>
+                    <p class="text-sm text-gray-400">Sleep and nutrition are not rewards—they are structural integrity.</p>
+                </div>
+                <div class="p-6 border-l border-green-500/30 bg-white/5 backdrop-blur-sm">
+                    <h4 class="text-white font-bold mb-2">Stress Simulation</h4>
+                    <p class="text-sm text-gray-400">We don't rise to the occasion; we fall to the level of our systems.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="py-20 border-t border-white/5 bg-black">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="text-center md:text-left">
+                <h3 class="text-2xl font-bold mb-2">Let's Build.</h3>
+                <p class="text-gray-500 text-sm">rahul@engineering-performance.com</p>
+            </div>
+            <div class="flex gap-6">
+                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-cyan-500 hover:text-black transition-all">
+                    <i data-lucide="github" class="w-5 h-5"></i>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-cyan-500 hover:text-black transition-all">
+                    <i data-lucide="linkedin" class="w-5 h-5"></i>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-cyan-500 hover:text-black transition-all">
+                    <i data-lucide="twitter" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </div>
+        <div class="text-center mt-12 text-xs text-gray-700 font-mono">
+            SYSTEM_VER_2.0 • RAHUL DESIGN © 2024
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. Custom Cursor Logic ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows instantly
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with slight delay
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover effects for cursor
+        document.querySelectorAll('a, button, .project-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(0, 240, 255, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // --- 2. Particle Network Canvas ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        // Resize canvas
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Mouse interaction object
+        let mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                // Movement speed
+                this.density = (Math.random() * 30) + 1;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+            }
+
+            update() {
+                // Regular movement
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Bounce off edges
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+
+                // Mouse interaction (Magnet/Repel effect)
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let maxDistance = mouse.radius;
+                let force = (maxDistance - distance) / maxDistance;
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                if (distance < mouse.radius) {
+                    // Push away
+                    this.x -= directionX;
+                    this.y -= directionY;
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            // Create particles based on screen size
+            let numberOfParticles = (canvas.width * canvas.height) / 15000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                
+                // Draw connections
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 100) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${1 - distance/100})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                        ctx.closePath();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // --- 3. Typing Effect ---
+        const phrases = ["Peak Performance", "Exam Success", "Mental Clarity", "Strategic Growth"];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typeSpeed = 100;
+        const deleteSpeed = 50;
+        const pauseTime = 2000;
+        const typingElement = document.getElementById('typing-text');
+
+        function typeLoop() {
+            const currentPhrase = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                typingElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                isDeleting = true;
+                setTimeout(typeLoop, pauseTime);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                setTimeout(typeLoop, 500);
+            } else {
+                setTimeout(typeLoop, isDeleting ? deleteSpeed : typeSpeed);
+            }
+        }
+        typeLoop();
+
+        // --- 4. Scroll Reveal ---
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- 5. Filtering Logic ---
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const projectCards = document.querySelectorAll('.project-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-white/10', 'text-white');
+                    b.classList.add('text-gray-400', 'hover:bg-white/5');
+                });
+                // Add active to clicked
+                btn.classList.remove('text-gray-400', 'hover:bg-white/5');
+                btn.classList.add('bg-white/10', 'text-white');
+
+                const filter = btn.dataset.filter;
+
+                projectCards.forEach(card => {
+                    if (filter === 'all' || card.dataset.category === filter) {
+                        card.style.display = 'block';
+                        setTimeout(() => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'translateY(0)';
+                        }, 50);
+                    } else {
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateY(20px)';
+                        setTimeout(() => card.style.display = 'none', 300);
+                    }
+                });
+            });
+        });
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Update Scroll Value
+        window.addEventListener('scroll', () => {
+            document.getElementById('scroll-val').textContent = Math.round(window.scrollY).toString().padStart(4, '0');
+        });
+
+    </script>
+</body>
+</html>
